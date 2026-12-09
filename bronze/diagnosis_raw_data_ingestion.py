@@ -4,6 +4,8 @@
 
 # COMMAND ----------
 
+
+
 catalog = "databricksproject"
 schema = "bronze"
 
