@@ -1,0 +1,57 @@
+resources:
+  jobs:
+    ELT_HealthCare_Readmission:
+      name: ELT_HealthCare_Readmission
+      tasks:
+        - task_key: Diagnosis_Raw_Ingestion_Task
+          notebook_task:
+            notebook_path: ../bronze/diagnosis_raw_data_ingestion.py
+            source: WORKSPACE
+        - task_key: Diagnosis_Silver_Task
+          depends_on:
+            - task_key: Diagnosis_Raw_Ingestion_Task
+          notebook_task:
+            notebook_path: ../silver/dim_diagnosis_ingestion.py
+            source: WORKSPACE
+        - task_key: Hospitals_Raw_Ingestion_Task
+          notebook_task:
+            notebook_path: ../bronze/hosipitals_raw_data_ingestion.py
+            source: WORKSPACE
+        - task_key: Hospitals_Silver_Task
+          depends_on:
+            - task_key: Hospitals_Raw_Ingestion_Task
+          notebook_task:
+            notebook_path: ../silver/dim_hospital_ingestion.py
+            source: WORKSPACE
+        - task_key: Patients_Raw_Ingestion_Task
+          notebook_task:
+            notebook_path: ../bronze/patients_raw_data_ingestion.py
+            source: WORKSPACE
+        - task_key: Patient_Silver_Task
+          depends_on:
+            - task_key: Patients_Raw_Ingestion_Task
+          notebook_task:
+            notebook_path: ../bronze/patients_raw_data_ingestion.py
+            source: WORKSPACE
+        - task_key: Visits_Raw_Ingestion_Task
+          notebook_task:
+            notebook_path: ../bronze/visits_raw_data_ingestion.py
+            source: WORKSPACE
+        - task_key: Fact_Visit_Ingestion
+          depends_on:
+            - task_key: Visits_Raw_Ingestion_Task
+            - task_key: Patient_Silver_Task
+            - task_key: Hospitals_Silver_Task
+            - task_key: Diagnosis_Silver_Task
+          notebook_task:
+            notebook_path: ../silver/fact_visits_ingestion.py
+            source: WORKSPACE
+        - task_key: Gold_Readmission_Analysis
+          depends_on:
+            - task_key: Fact_Visit_Ingestion
+          notebook_task:
+            notebook_path: ../gold/readmission_analysis.py
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
